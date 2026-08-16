@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Essam Sasa Test Scanner</title>
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<style>
+body{margin:0;padding:18px;background:#eef9ff;color:#123;font-family:Arial,sans-serif}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+#reader{max-width:520px;margin:auto}#result{display:none;margin-top:14px;padding:18px;border-radius:14px;text-align:center;font-size:22px;font-weight:700}
+.valid{background:#d9fbe7;color:#08783d}.used{background:#ffe0e4;color:#a11126}.invalid{background:#fff0c9;color:#8a5a00}
+.stat{display:inline-block;background:#eaf6ff;padding:10px 14px;border-radius:10px;margin:12px 6px 0 0}
+button{margin-top:14px;border:0;border-radius:10px;padding:11px 16px;font-weight:700}
+</style></head><body>
+<h1>ESSAM SASA — TEST GATE</h1><p>200 unique tickets • ESS-0001 to ESS-0200</p>
+<div class="card"><div id="reader"></div><div id="result"></div>
+<div><div class="stat">Total: <b>200</b></div><div class="stat">Used: <b id="used">0</b></div><div class="stat">Remaining: <b id="remaining">200</b></div></div>
+<button onclick="resetAll()">Reset Test</button></div>
+<script>
+const valid=new Set(Array.from({length:200},(_,i)=>`ESS-${String(i+1).padStart(4,'0')}`));
+let used=JSON.parse(localStorage.getItem('essam_test_used')||'{}');
+function update(){let u=Object.keys(used).length;document.getElementById('used').textContent=u;document.getElementById('remaining').textContent=200-u}
+function show(c,m){let r=document.getElementById('result');r.className=c;r.textContent=m;r.style.display='block'}
+function scan(t){let id=t.trim().toUpperCase();if(!valid.has(id)){show('invalid','INVALID TICKET — ENTRY DENIED');return}if(used[id]){show('used','ALREADY USED — '+id+' — ENTRY DENIED');return}used[id]=new Date().toLocaleString();localStorage.setItem('essam_test_used',JSON.stringify(used));show('valid','VALID — '+id+' — ENTRY ALLOWED');update()}
+function resetAll(){if(confirm('Reset all test scans?')){used={};localStorage.removeItem('essam_test_used');update();show('invalid','TEST RESET — ALL TICKETS ARE VALID AGAIN')}}
+new Html5QrcodeScanner('reader',{fps:10,qrbox:{width:260,height:260}},false).render(scan,()=>{});update();
+</script></body></html>
